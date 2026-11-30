@@ -58,6 +58,14 @@ items, page, size, links
 ## Enum: 
 FIRST_CREATED_AT, FIRST_EXPIRATION
 
+# **AlarmExpiration**
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| minutes | int | Minutes to wait before sending an alarm |5|
+| hours | int | Hours to wait before sending an alarm |1|
+| days | int | Days to wait before sending an alarm ||
+
 # **AllowlistCreateRequest**
 ## Required: 
 name
@@ -262,6 +270,97 @@ id, organization_id, name, created_at, total_items
 | total_items | int | Number of items in the allowlist ||
 | subscribers | list[AllowlistSubscribersCount] | List of subscribers count by entity type ||
 
+# **AmIAttackingCreateRequest**
+## Required: 
+ips, alarm_expiration
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| name | Optional[str] | Name of the configuration |My web servers|
+| ips | list[str] | List of IPs or Ranges to monitor |['1.2.3.4', '2.2.2.2']|
+| alarm_expiration | AlarmExpiration | None ||
+
+# **AmIAttackingCreateResponse**
+## Required: 
+ips, alarm_expiration, id
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| name | Optional[str] | Name of the configuration |My web servers|
+| ips | list[str] | List of IPs or Ranges to monitor |['1.2.3.4', '2.2.2.2']|
+| alarm_expiration | AlarmExpiration | None ||
+| id | str | Configuration ID |123456|
+
+# **AmIAttackingDeleteResponse**
+
+# **AmIAttackingEventPage**
+## Required: 
+items, page, size, links
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| items | list[AmIAttackingEventResponse] | None ||
+| total | Optional[int] | None ||
+| page | Optional[int] | None ||
+| size | Optional[int] | None ||
+| pages | Optional[int] | None ||
+| links | Links | None ||
+
+# **AmIAttackingEventResponse**
+## Required: 
+event_id, organization_id, event_timestamp, event_type, source_ip, attack
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| event_id | str | ID of the source event ||
+| config_id | Optional[str] | ID of the configuration that triggered the event (only for MongoDB-based configs) ||
+| organization_id | str | Organization ID of the source event ||
+| event_timestamp | str | Timestamp of the source event ||
+| event_type | str | The alerting event type ||
+| source_ip | str | The source IP address ||
+| attack | AttackDetailsResponse | None ||
+
+# **AmIAttackingGetResponse**
+## Required: 
+ips, alarm_expiration, id
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| name | Optional[str] | Name of the configuration |My web servers|
+| ips | list[str] | List of IPs or Ranges to monitor |['1.2.3.4', '2.2.2.2']|
+| alarm_expiration | AlarmExpiration | None ||
+| id | str | Configuration ID |123456|
+
+# **AmIAttackingGetSummaryResponse**
+## Required: 
+configurations_count, unique_ips_count
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| configurations_count | int | Number of configurations |5|
+| unique_ips_count | int | Number of unique IPs across all configurations |10|
+
+# **AmIAttackingUpdateRequest**
+## Required: 
+ips, alarm_expiration
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| name | Optional[str] | Name of the configuration |My web servers|
+| ips | list[str] | List of IPs or Ranges to monitor |['1.2.3.4', '2.2.2.2']|
+| alarm_expiration | AlarmExpiration | None ||
+
+# **AmIAttackingUpdateResponse**
+## Required: 
+ips, alarm_expiration, id
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| name | Optional[str] | Name of the configuration |My web servers|
+| ips | list[str] | List of IPs or Ranges to monitor |['1.2.3.4', '2.2.2.2']|
+| alarm_expiration | AlarmExpiration | None ||
+| id | str | Configuration ID |123456|
+
 # **ApiKeyCredentials**
 ## Required: 
 api_key
@@ -269,6 +368,30 @@ api_key
 | Property | Type | Description | Example |
 |----------|------|-------------|---------|
 | api_key | str | API key for the integration ||
+
+# **AttackBehaviorResponse**
+## Required: 
+name, description, label
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| name | str | The attack behavior name ||
+| description | str | The attack behavior description ||
+| label | str | The attack behavior label ||
+
+# **AttackDetailsResponse**
+## Required: 
+scenario, behaviors, start_at, stop_at, targeted_range
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| scenario | str | The attack scenario ||
+| behaviors | list[AttackBehaviorResponse] | The attack behaviors ||
+| start_at | str | The attack start time ||
+| stop_at | str | The attack stop time ||
+| targeted_range | str | The IP targeted by the attack, truncated to /24 range ||
+| is_manual_decision | bool | Whether the decision was created manually ||
+| scenario_confidence | int | The confidence of the scenario ||
 
 # **AttacksMetrics**
 ## Required: 
@@ -339,7 +462,6 @@ name, description
 | description | str | Blocklist description ||
 | references | list[str] | Useful references on the list's origins ||
 | tags | list[str] | Classification tags ||
-| store_full_content_in_s3 | bool | Whether to store the full blocklist content in S3 or not ||
 
 # **BlocklistDeleteIPsRequest**
 ## Required: 
@@ -566,6 +688,21 @@ ip, total_signals_1m
 | total_signals_1m | int | None ||
 | reputation | str | None ||
 
+# **CtiQuotaRead**
+## Required: 
+quota_type, usage
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| quota_type | CtiQuotaType | None ||
+| limit | Optional[int] | Max CTI queries, absent if unlimited ||
+| unlimited | bool | None ||
+| usage | int | CTI queries counted in the current period ||
+
+# **CtiQuotaType**
+## Enum: 
+FREE_QUOTA, PAID_QUOTA
+
 # **CtiScenario**
 ## Required: 
 name, label, description, references, total_ips
@@ -679,6 +816,21 @@ CREATED_AT, EXPIRE_AT
 ## Enum: 
 ASC, DESC
 
+# **EngineAssociateTagsRequest**
+## Required: 
+tags
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| tags | list[str] | List of tags to associate with the engine ||
+
+# **EngineAssociateTagsResponse**
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| modified_count | int | Count of tags associated with the engine ||
+| errors | Errors | Tags that could not be associated with the engine with associated error ||
+
 # **EngineGetResponse**
 ## Required: 
 id, organization_id, created_at
@@ -689,16 +841,18 @@ id, organization_id, created_at
 | organization_id | str | ID of the owner organization ||
 | created_at | str | Time the engine was created ||
 | entity_type | EntityType | None ||
-| blocklists | list[BlocklistSubscription] | None ||
-| allowlists | list[AllowlistSubscription] | None ||
-| version | Optional[str] | None ||
-| enrolled_at | Optional[str] | None ||
+| blocklists | list[BlocklistSubscription] | List of blocklist subscriptions for the engine ||
+| allowlists | list[AllowlistSubscription] | List of allowlist subscriptions for the engine ||
+| version | Optional[str] | Version of the engine ||
+| enrolled_at | Optional[str] | Time the engine was enrolled ||
 | os | OperatingSystem | None ||
-| meta | Meta | None ||
+| meta | Meta | Metadata for the engine, including feature flags, console options, and datasources ||
 | last_pull | str | Last time the engine pulled CAPI ||
 | last_push | str | Last time the engine pushed to CAPI ||
 | last_login | str | Last time the engine logged in CAPI ||
+| last_ip | Optional[str] | Last IP address used by the engine ||
 | tags | list[str] | List of tags associated with the engine ||
+| scenarios | Optional[list[str]] | List of scenarios installed on the engine ||
 
 # **EngineGetResponsePage**
 ## Required: 
@@ -741,6 +895,26 @@ raw, computed
 |----------|------|-------------|---------|
 | detail | list[ValidationError] | None ||
 
+# **HubItem**
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| name | Optional[str] | name of the item ||
+| version | Optional[str] | version of the item ||
+| status | Optional[str] | status of the item ||
+
+# **HubItems**
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| scenarios | Optional[list[HubItem]] | scenarios ||
+| parsers | Optional[list[HubItem]] | parsers ||
+| postoverflows | Optional[list[HubItem]] | postoverflows ||
+| appsec-configs | Optional[list[HubItem]] | appsec configs ||
+| appsec-rules | Optional[list[HubItem]] | appsec rules ||
+| collections | Optional[list[HubItem]] | collections ||
+| contexts | Optional[list[HubItem]] | contexts ||
+
 # **InfoResponse**
 ## Required: 
 organization_id, subscription_type, api_key_name
@@ -750,6 +924,21 @@ organization_id, subscription_type, api_key_name
 | organization_id | str | The organization ID ||
 | subscription_type | str | The organization subscription type ||
 | api_key_name | str | The API key name that is used ||
+
+# **IntegrationAssociateTagsRequest**
+## Required: 
+tags
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| tags | list[str] | list of tags to associate with the engine ||
+
+# **IntegrationAssociateTagsResponse**
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| modified_count | int | Count of tags associated with the engine ||
+| errors | Errors | Tags that could not be associated with the engine with associated error ||
 
 # **IntegrationCreateRequest**
 ## Required: 
@@ -879,6 +1068,39 @@ id, name, organization_id, created_at, updated_at, entity_type, output_format, b
 | next | Optional[str] | None ||
 | prev | Optional[str] | None ||
 
+# **LogProcessorGetResponse**
+## Required: 
+id, organization_id, created_at, name
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| id | str | ID of the log processor ||
+| organization_id | str | ID of the owner organization ||
+| created_at | str | Time the log processor was created ||
+| entity_type | EntityType | None ||
+| name | str | Name of the log processor ||
+| version | Optional[str] | Version of the log processor ||
+| last_push | str | Last time the log processor pushed to CAPI ||
+| last_update | str | Last time the log processor was updated in CAPI ||
+| last_heartbeat | str | Last time the log processor sent a heartbeat to CAPI ||
+| feature_flags | list[str] | Feature flags associated with the log processor ||
+| hub_items | HubItems | None ||
+| os | OperatingSystem | None ||
+| datasources | Datasources | Datasources associated with the log processor ||
+
+# **LogProcessorsGetResponsePage**
+## Required: 
+items, page, size, links
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| items | list[LogProcessorGetResponse] | None ||
+| total | Optional[int] | None ||
+| page | Optional[int] | None ||
+| size | Optional[int] | None ||
+| pages | Optional[int] | None ||
+| links | Links | None ||
+
 # **MetricUnits**
 ## Enum: 
 BYTE, PACKET, REQUEST, IP, LINE, EVENT
@@ -892,6 +1114,10 @@ name, version
 | name | str | None ||
 | version | str | None ||
 | family | Optional[str] | None ||
+
+# **Operation**
+## Enum: 
+BLOCKLISTS_CREATE, ALLOWLISTS_CREATE, BLOCKLISTS_SUBSCRIPTIONS_FREE, BLOCKLISTS_SUBSCRIPTIONS_PREMIUM, BLOCKLISTS_SUBSCRIPTIONS_PLATINUM, KEYS_CREATE, INTEGRATIONS_CREATE, CVES_SUBSCRIPTIONS, FINGERPRINTS_SUBSCRIPTIONS, VENDORS_SUBSCRIPTIONS, AIA_IPS_OBSERVED, CTI_READ_IP
 
 # **OriginMetrics**
 ## Required: 
@@ -952,12 +1178,61 @@ items, page, size, links
 | pages | Optional[int] | None ||
 | links | Links | None ||
 
+# **QuotaReadResponse**
+## Required: 
+operation, usage, limit
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| operation | Operation | None ||
+| usage | int | Current usage ||
+| limit | int | Quota limit (max allowed usage), -1 if unlimited ||
+| unlimited | bool | Whether the quota is unlimited ||
+
+# **QuotasReadResponse**
+## Required: 
+items, cti
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| items | list[QuotaReadResponse] | None ||
+| cti | CtiQuotaRead | None ||
+
 # **RawMetrics**
 ## Properties
 | Property | Type | Description | Example |
 |----------|------|-------------|---------|
 | dropped | list[RemediationMetrics] | dropped metrics ||
 | processed | list[RemediationMetrics] | processed metrics ||
+
+# **RemediationComponentGetResponse**
+## Required: 
+id, organization_id, created_at, name
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| id | str | ID of the remediation component ||
+| organization_id | str | ID of the owner organization ||
+| created_at | str | Time the remediation component was created ||
+| entity_type | EntityType | None ||
+| name | str | Name of the remediation component ||
+| version | Optional[str] | Version of the remediation component ||
+| type | Optional[str] | Type of the remediation component ||
+| last_pull | str | Last time the remediation component pulled from CAPI ||
+| os | OperatingSystem | None ||
+
+# **RemediationComponentsGetResponsePage**
+## Required: 
+items, page, size, links
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| items | list[RemediationComponentGetResponse] | None ||
+| total | Optional[int] | None ||
+| page | Optional[int] | None ||
+| size | Optional[int] | None ||
+| pages | Optional[int] | None ||
+| links | Links | None ||
 
 # **RemediationMetrics**
 ## Required: 
@@ -1019,6 +1294,61 @@ count
 # **SubscriberEntityType**
 ## Enum: 
 ORG, TAG, ENGINE, FIREWALL_INTEGRATION, REMEDIATION_COMPONENT_INTEGRATION
+
+# **TagCreateRequest**
+## Required: 
+name
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| name | str | Name of the tag ||
+| description | str | Description of the tag ||
+
+# **TagLinkEntityRequest**
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| entities | list[str] | list of entities for the tag to be linked to ||
+
+# **TagLinkEntityResponse**
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| modified_count | int | Count of entities linked to the tag ||
+| errors | Optional[object] | Entities that could not be linked to the tag with associated error ||
+
+# **TagPatchRequest**
+## Required: 
+description
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| description | str | Description of the tag ||
+
+# **TagResponse**
+## Required: 
+id, name, created_at, organization_id
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| id | str | ID of the tag ||
+| name | str | Name of the tag ||
+| description | Optional[str] | Description of the tag ||
+| created_at | str | Creation date of the tag ||
+| organization_id | str | Organization ID of the tag ||
+
+# **TagResponsePage**
+## Required: 
+items, page, size, links
+## Properties
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| items | list[TagResponse] | None ||
+| total | Optional[int] | None ||
+| page | Optional[int] | None ||
+| size | Optional[int] | None ||
+| pages | Optional[int] | None ||
+| links | Links | None ||
 
 # **ValidationError**
 ## Required: 
