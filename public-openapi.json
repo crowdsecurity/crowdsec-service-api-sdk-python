@@ -3,7 +3,7 @@
   "info": {
     "title": "Service API",
     "description": "This is the API to manage Crowdsec services",
-    "version": "1.70.56",
+    "version": "1.70.113",
     "contact": {
       "name": "CrowdSec",
       "url": "https://crowdsec.net",
@@ -1270,7 +1270,7 @@
               ],
               "description": "Blocklist expiration",
               "examples": [
-                "2026-08-13T14:31:02.942186+00:00"
+                "2026-12-03T09:09:35.910629+00:00"
               ],
               "title": "Expiration"
             },
@@ -1369,73 +1369,6 @@
         },
         "responses": {
           "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "403": {
-            "description": "Blocklist is read-only"
-          },
-          "404": {
-            "description": "Blocklist not found"
-          },
-          "412": {
-            "description": "Payload too large for one operation, limit is 20000 IPs per request"
-          },
-          "500": {
-            "description": "Internal server error"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/blocklists/{blocklist_id}/ips/bulk_overwrite": {
-      "post": {
-        "tags": [
-          "Blocklists"
-        ],
-        "summary": "Bulk Overwrite Blocklist Ips",
-        "description": "Overwrite blocklist content",
-        "operationId": "overwriteIps",
-        "parameters": [
-          {
-            "name": "blocklist_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "ObjectId",
-              "examples": [
-                "5f9d88b9e5c4f5b9a3d3e8b1"
-              ],
-              "title": "Blocklist Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BlocklistAddIPsRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -1992,7 +1925,7 @@
                   "type": "null"
                 }
               ],
-              "description": "List of tags associated with the integrations (any of)",
+              "description": "list of tags associated with the integrations (any of)",
               "examples": [
                 [
                   "firewall",
@@ -2001,7 +1934,7 @@
               ],
               "title": "Tag"
             },
-            "description": "List of tags associated with the integrations (any of)"
+            "description": "list of tags associated with the integrations (any of)"
           },
           {
             "name": "page",
@@ -2422,6 +2355,104 @@
           },
           "204": {
             "description": "Integration has no subscribed blocklists or no content available"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/{integration_id}/tags": {
+      "post": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Associate Tags With Integration",
+        "description": "Associate tags with an integration",
+        "operationId": "associateTagsWithIntegration",
+        "parameters": [
+          {
+            "name": "integration_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Integration Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationAssociateTagsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationAssociateTagsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/{integration_id}/tags/{tag_name}": {
+      "delete": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Disassociate Tags With Integration",
+        "description": "Disassociate a tag from an integration",
+        "operationId": "disassociateTagsWithIntegration",
+        "parameters": [
+          {
+            "name": "integration_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Integration Id"
+            }
+          },
+          {
+            "name": "tag_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tag Name"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -3192,6 +3223,287 @@
         }
       }
     },
+    "/engines/{engine_id}": {
+      "get": {
+        "tags": [
+          "Engines"
+        ],
+        "summary": "Get Engine",
+        "description": "Get an engine for an organization",
+        "operationId": "getEngine",
+        "parameters": [
+          {
+            "name": "engine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Engine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineGetResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/engines/{engine_id}/tags": {
+      "post": {
+        "tags": [
+          "Engines"
+        ],
+        "summary": "Associate Tags With Engine",
+        "description": "Associate tags with an engine",
+        "operationId": "associateTagsWithEngine",
+        "parameters": [
+          {
+            "name": "engine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Engine Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EngineAssociateTagsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineAssociateTagsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/engines/{engine_id}/tags/{tag_name}": {
+      "delete": {
+        "tags": [
+          "Engines"
+        ],
+        "summary": "Disassociate Tags With Engine",
+        "description": "Disassociate tags from an engine",
+        "operationId": "disassociateTagsWithEngine",
+        "parameters": [
+          {
+            "name": "engine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Engine Id"
+            }
+          },
+          {
+            "name": "tag_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tag Name"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/engines/{engine_id}/log_processors": {
+      "get": {
+        "tags": [
+          "Engines"
+        ],
+        "summary": "Get Engine Log Processors",
+        "description": "Get log processors for an engine",
+        "operationId": "getEngineLogProcessors",
+        "parameters": [
+          {
+            "name": "engine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Engine Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Page size",
+              "default": 50,
+              "title": "Size"
+            },
+            "description": "Page size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogProcessorsGetResponsePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/engines/{engine_id}/remediation_components": {
+      "get": {
+        "tags": [
+          "Engines"
+        ],
+        "summary": "Get Engine Remediation Components",
+        "description": "Get remediation components for an engine",
+        "operationId": "getEngineRemediationComponents",
+        "parameters": [
+          {
+            "name": "engine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Engine Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Page size",
+              "default": 50,
+              "title": "Size"
+            },
+            "description": "Page size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemediationComponentsGetResponsePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/info": {
       "get": {
         "tags": [
@@ -3324,6 +3636,809 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetRemediationMetricsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tags": {
+      "post": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Create Tag",
+        "description": "Create a tag for your organization",
+        "operationId": "createTag",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate tag name"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Get Tags",
+        "description": "Get tags for your organization",
+        "operationId": "getTags",
+        "parameters": [
+          {
+            "name": "name_starts_with",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter tags by name starting with",
+              "examples": [
+                "prod"
+              ],
+              "title": "Name Starts With"
+            },
+            "description": "Filter tags by name starting with"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Page size",
+              "default": 50,
+              "title": "Size"
+            },
+            "description": "Page size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagResponsePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tags/{tag_id}": {
+      "get": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Get Tag",
+        "description": "Get a tag of your organization",
+        "operationId": "getTag",
+        "parameters": [
+          {
+            "name": "tag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tag Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Update Tag",
+        "description": "Update a tag of your organization",
+        "operationId": "updateTag",
+        "parameters": [
+          {
+            "name": "tag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tag Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Delete Tag",
+        "description": "Delete a tag of your organization and unlink it from its entities",
+        "operationId": "deleteTag",
+        "parameters": [
+          {
+            "name": "tag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tag Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tags/{tag_id}/entities": {
+      "post": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Link Entities To Tag",
+        "description": "Link entities (engines, integrations) to a tag",
+        "operationId": "linkTag",
+        "parameters": [
+          {
+            "name": "tag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tag Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagLinkEntityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagLinkEntityResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tags/{tag_id}/entities/{entity_id}": {
+      "delete": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Unlink Entity From Tag",
+        "description": "Unlink an entity from a tag",
+        "operationId": "unlinkTag",
+        "parameters": [
+          {
+            "name": "tag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tag Id"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entity Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quotas": {
+      "get": {
+        "tags": [
+          "Quotas"
+        ],
+        "summary": "Get Quotas",
+        "description": "Get the quotas of your organization and their current usage",
+        "operationId": "getQuotas",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotasReadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/am-i-attacking": {
+      "get": {
+        "tags": [
+          "AmIAttacking"
+        ],
+        "summary": "Get Am I Attacking Configurations",
+        "description": "Get the Am I Attacking configurations of your organization",
+        "operationId": "getAmIAttackingConfigs",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AmIAttackingGetResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Getamiattackingconfigs"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AmIAttacking"
+        ],
+        "summary": "Create Am I Attacking Configuration",
+        "description": "Create an Am I Attacking configuration for your organization. This operation is submitted to quotas.",
+        "operationId": "createAmIAttacking",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AmIAttackingCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AmIAttackingCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/am-i-attacking/summary": {
+      "get": {
+        "tags": [
+          "AmIAttacking"
+        ],
+        "summary": "Get Am I Attacking Summary",
+        "description": "Get the Am I Attacking summary of your organization",
+        "operationId": "getAmIAttackingSummary",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AmIAttackingGetSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/am-i-attacking/{config_id}": {
+      "get": {
+        "tags": [
+          "AmIAttacking"
+        ],
+        "summary": "Get Am I Attacking Configuration",
+        "description": "Get an Am I Attacking configuration of your organization",
+        "operationId": "getAmIAttacking",
+        "parameters": [
+          {
+            "name": "config_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Config Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AmIAttackingGetResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "AmIAttacking"
+        ],
+        "summary": "Update Am I Attacking Configuration",
+        "description": "Update an Am I Attacking configuration of your organization",
+        "operationId": "updateAmIAttacking",
+        "parameters": [
+          {
+            "name": "config_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Config Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AmIAttackingUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AmIAttackingUpdateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AmIAttacking"
+        ],
+        "summary": "Delete Am I Attacking Configuration",
+        "description": "Delete an Am I Attacking configuration of your organization",
+        "operationId": "deleteAmIAttacking",
+        "parameters": [
+          {
+            "name": "config_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Config Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AmIAttackingDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/am-i-attacking-events": {
+      "get": {
+        "tags": [
+          "AmIAttackingEvents"
+        ],
+        "summary": "Get Am I Attacking Events",
+        "description": "Get the Am I Attacking events detected for your organization",
+        "operationId": "getAmIAttackingEvents",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only return events with an event_timestamp greater than or equal to this date (ISO 8601)",
+              "examples": [
+                "2024-01-01T00:00:00+00:00"
+              ],
+              "title": "Since"
+            },
+            "description": "Only return events with an event_timestamp greater than or equal to this date (ISO 8601)"
+          },
+          {
+            "name": "source_ip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter events by source IP address",
+              "examples": [
+                "1.2.3.4"
+              ],
+              "title": "Source Ip"
+            },
+            "description": "Filter events by source IP address"
+          },
+          {
+            "name": "config_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter events by the configuration id that triggered them",
+              "examples": [
+                "66b1f0c2a1d3e4f5a6b7c8d9"
+              ],
+              "title": "Config Id"
+            },
+            "description": "Filter events by the configuration id that triggered them"
+          },
+          {
+            "name": "scenario",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter events by attack scenario",
+              "examples": [
+                "crowdsecurity/http-probing"
+              ],
+              "title": "Scenario"
+            },
+            "description": "Filter events by attack scenario"
+          },
+          {
+            "name": "behavior",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter events by attack behavior name",
+              "examples": [
+                "http:scan"
+              ],
+              "title": "Behavior"
+            },
+            "description": "Filter events by attack behavior name"
+          },
+          {
+            "name": "targeted_range",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter events by targeted /24 range",
+              "examples": [
+                "10.0.0.0/24"
+              ],
+              "title": "Targeted Range"
+            },
+            "description": "Filter events by targeted /24 range"
+          },
+          {
+            "name": "min_scenario_confidence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only return events with a scenario confidence greater than or equal to this value",
+              "title": "Min Scenario Confidence"
+            },
+            "description": "Only return events with a scenario confidence greater than or equal to this value"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Page size",
+              "default": 50,
+              "title": "Size"
+            },
+            "description": "Page size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AmIAttackingEventPage"
                 }
               }
             }
@@ -5238,202 +6353,6 @@
         }
       }
     },
-    "/tags": {
-      "get": {
-        "tags": [
-          "Tracker Tags"
-        ],
-        "summary": "Get list of tags",
-        "description": "Get a paginated list of tags",
-        "operationId": "getTags",
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Search query for tags",
-              "examples": [
-                "example-tag"
-              ],
-              "title": "Query"
-            },
-            "description": "Search query for tags"
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "description": "Page number",
-              "default": 1,
-              "title": "Page"
-            },
-            "description": "Page number"
-          },
-          {
-            "name": "size",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "description": "Page size",
-              "default": 50,
-              "title": "Size"
-            },
-            "description": "Page size"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LookupListWithStatsResponsePage"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/tags/{tag}": {
-      "get": {
-        "tags": [
-          "Tracker Tags"
-        ],
-        "summary": "Get tag impact",
-        "description": "Get CVE and fingerprint rules affecting a tag",
-        "operationId": "getTagImpact",
-        "parameters": [
-          {
-            "name": "tag",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Tag"
-            }
-          },
-          {
-            "name": "sort_by",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/GetCVEsSortBy"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Field to sort by",
-              "examples": [
-                "trending"
-              ],
-              "default": "rule_release_date",
-              "title": "Sort By"
-            },
-            "description": "Field to sort by"
-          },
-          {
-            "name": "sort_order",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/GetCVEsSortOrder"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Sort order: ascending or descending",
-              "examples": [
-                "asc"
-              ],
-              "default": "desc",
-              "title": "Sort Order"
-            },
-            "description": "Sort order: ascending or descending"
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "description": "Page number",
-              "default": 1,
-              "title": "Page"
-            },
-            "description": "Page number"
-          },
-          {
-            "name": "size",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "description": "Page size",
-              "default": 50,
-              "title": "Size"
-            },
-            "description": "Page size"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LookupImpactResponsePage"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/tracker-tags": {
       "get": {
         "tags": [
@@ -6820,6 +7739,33 @@
         ],
         "title": "AggregatedDecisionsSortBy"
       },
+      "AlarmExpiration": {
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes",
+            "description": "Minutes to wait before sending an alarm",
+            "default": 0,
+            "example": 5
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours",
+            "description": "Hours to wait before sending an alarm",
+            "default": 0,
+            "example": 1
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days",
+            "description": "Days to wait before sending an alarm",
+            "default": 0,
+            "example": 0
+          }
+        },
+        "type": "object",
+        "title": "AlarmExpiration"
+      },
       "AllowlistCreateRequest": {
         "properties": {
           "name": {
@@ -7765,6 +8711,379 @@
         ],
         "title": "AllowlistUpdateResponse"
       },
+      "AmIAttackingCreateRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name of the configuration",
+            "example": "My web servers"
+          },
+          "ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ips",
+            "description": "List of IPs or Ranges to monitor",
+            "example": [
+              "1.2.3.4",
+              "2.2.2.2"
+            ]
+          },
+          "alarm_expiration": {
+            "$ref": "#/components/schemas/AlarmExpiration",
+            "description": "Alarm expiration time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ips",
+          "alarm_expiration"
+        ],
+        "title": "AmIAttackingCreateRequest"
+      },
+      "AmIAttackingCreateResponse": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name of the configuration",
+            "example": "My web servers"
+          },
+          "ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ips",
+            "description": "List of IPs or Ranges to monitor",
+            "example": [
+              "1.2.3.4",
+              "2.2.2.2"
+            ]
+          },
+          "alarm_expiration": {
+            "$ref": "#/components/schemas/AlarmExpiration",
+            "description": "Alarm expiration time"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Configuration ID",
+            "example": "123456"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ips",
+          "alarm_expiration",
+          "id"
+        ],
+        "title": "AmIAttackingCreateResponse"
+      },
+      "AmIAttackingDeleteResponse": {
+        "properties": {},
+        "type": "object",
+        "title": "AmIAttackingDeleteResponse"
+      },
+      "AmIAttackingEventPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AmIAttackingEventResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "size",
+          "links"
+        ],
+        "title": "AmIAttackingEventPage"
+      },
+      "AmIAttackingEventResponse": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id",
+            "description": "ID of the source event",
+            "examples": [
+              "c6d468d4f1084ebca84165c33f97fbc4"
+            ]
+          },
+          "config_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Id",
+            "description": "ID of the configuration that triggered the event (only for MongoDB-based configs)"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id",
+            "description": "Organization ID of the source event"
+          },
+          "event_timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Event Timestamp",
+            "description": "Timestamp of the source event"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type",
+            "description": "The alerting event type"
+          },
+          "source_ip": {
+            "type": "string",
+            "title": "Source Ip",
+            "description": "The source IP address"
+          },
+          "attack": {
+            "$ref": "#/components/schemas/AttackDetailsResponse",
+            "description": "The attack"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "organization_id",
+          "event_timestamp",
+          "event_type",
+          "source_ip",
+          "attack"
+        ],
+        "title": "AmIAttackingEventResponse"
+      },
+      "AmIAttackingGetResponse": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name of the configuration",
+            "example": "My web servers"
+          },
+          "ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ips",
+            "description": "List of IPs or Ranges to monitor",
+            "example": [
+              "1.2.3.4",
+              "2.2.2.2"
+            ]
+          },
+          "alarm_expiration": {
+            "$ref": "#/components/schemas/AlarmExpiration",
+            "description": "Alarm expiration time"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Configuration ID",
+            "example": "123456"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ips",
+          "alarm_expiration",
+          "id"
+        ],
+        "title": "AmIAttackingGetResponse"
+      },
+      "AmIAttackingGetSummaryResponse": {
+        "properties": {
+          "configurations_count": {
+            "type": "integer",
+            "title": "Configurations Count",
+            "description": "Number of configurations",
+            "example": 5
+          },
+          "unique_ips_count": {
+            "type": "integer",
+            "title": "Unique Ips Count",
+            "description": "Number of unique IPs across all configurations",
+            "example": 10
+          }
+        },
+        "type": "object",
+        "required": [
+          "configurations_count",
+          "unique_ips_count"
+        ],
+        "title": "AmIAttackingGetSummaryResponse"
+      },
+      "AmIAttackingUpdateRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name of the configuration",
+            "example": "My web servers"
+          },
+          "ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ips",
+            "description": "List of IPs or Ranges to monitor",
+            "example": [
+              "1.2.3.4",
+              "2.2.2.2"
+            ]
+          },
+          "alarm_expiration": {
+            "$ref": "#/components/schemas/AlarmExpiration",
+            "description": "Alarm expiration time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ips",
+          "alarm_expiration"
+        ],
+        "title": "AmIAttackingUpdateRequest"
+      },
+      "AmIAttackingUpdateResponse": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name of the configuration",
+            "example": "My web servers"
+          },
+          "ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ips",
+            "description": "List of IPs or Ranges to monitor",
+            "example": [
+              "1.2.3.4",
+              "2.2.2.2"
+            ]
+          },
+          "alarm_expiration": {
+            "$ref": "#/components/schemas/AlarmExpiration",
+            "description": "Alarm expiration time"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Configuration ID",
+            "example": "123456"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ips",
+          "alarm_expiration",
+          "id"
+        ],
+        "title": "AmIAttackingUpdateResponse"
+      },
       "ApiKeyCredentials": {
         "properties": {
           "api_key": {
@@ -7778,6 +9097,87 @@
           "api_key"
         ],
         "title": "ApiKeyCredentials"
+      },
+      "AttackBehaviorResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The attack behavior name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "The attack behavior description"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "The attack behavior label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "label"
+        ],
+        "title": "AttackBehaviorResponse"
+      },
+      "AttackDetailsResponse": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "title": "Scenario",
+            "description": "The attack scenario"
+          },
+          "behaviors": {
+            "items": {
+              "$ref": "#/components/schemas/AttackBehaviorResponse"
+            },
+            "type": "array",
+            "title": "Behaviors",
+            "description": "The attack behaviors"
+          },
+          "start_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start At",
+            "description": "The attack start time"
+          },
+          "stop_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Stop At",
+            "description": "The attack stop time"
+          },
+          "targeted_range": {
+            "type": "string",
+            "title": "Targeted Range",
+            "description": "The IP targeted by the attack, truncated to /24 range"
+          },
+          "is_manual_decision": {
+            "type": "boolean",
+            "title": "Is Manual Decision",
+            "description": "Whether the decision was created manually",
+            "default": false
+          },
+          "scenario_confidence": {
+            "type": "integer",
+            "title": "Scenario Confidence",
+            "description": "The confidence of the scenario",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario",
+          "behaviors",
+          "start_at",
+          "stop_at",
+          "targeted_range"
+        ],
+        "title": "AttackDetailsResponse"
       },
       "AttacksMetrics": {
         "properties": {
@@ -8037,12 +9437,6 @@
             "title": "Tags",
             "description": "Classification tags",
             "default": []
-          },
-          "store_full_content_in_s3": {
-            "type": "boolean",
-            "title": "Store Full Content In S3",
-            "description": "Whether to store the full blocklist content in S3 or not",
-            "default": false
           }
         },
         "additionalProperties": false,
@@ -8844,6 +10238,49 @@
         ],
         "title": "CtiIp"
       },
+      "CtiQuotaRead": {
+        "properties": {
+          "quota_type": {
+            "$ref": "#/components/schemas/CtiQuotaType"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "Max CTI queries, absent if unlimited"
+          },
+          "unlimited": {
+            "type": "boolean",
+            "title": "Unlimited",
+            "default": false
+          },
+          "usage": {
+            "type": "integer",
+            "title": "Usage",
+            "description": "CTI queries counted in the current period"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quota_type",
+          "usage"
+        ],
+        "title": "CtiQuotaRead"
+      },
+      "CtiQuotaType": {
+        "type": "string",
+        "enum": [
+          "free_quota",
+          "paid_quota"
+        ],
+        "title": "CtiQuotaType"
+      },
       "CtiScenario": {
         "properties": {
           "name": {
@@ -9328,6 +10765,45 @@
         ],
         "title": "DecisionsSortOrder"
       },
+      "EngineAssociateTagsRequest": {
+        "properties": {
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags",
+            "description": "List of tags to associate with the engine"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tags"
+        ],
+        "title": "EngineAssociateTagsRequest"
+      },
+      "EngineAssociateTagsResponse": {
+        "properties": {
+          "modified_count": {
+            "type": "integer",
+            "title": "Modified Count",
+            "description": "Count of tags associated with the engine",
+            "default": 0
+          },
+          "errors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Errors",
+            "description": "Tags that could not be associated with the engine with associated error",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "title": "EngineAssociateTagsResponse"
+      },
       "EngineGetResponse": {
         "properties": {
           "id": {
@@ -9348,7 +10824,7 @@
           },
           "entity_type": {
             "$ref": "#/components/schemas/EntityType",
-            "description": "Type of the entity",
+            "description": "Type of the entity, fixed to `engine`",
             "default": "engine"
           },
           "blocklists": {
@@ -9357,6 +10833,7 @@
             },
             "type": "array",
             "title": "Blocklists",
+            "description": "List of blocklist subscriptions for the engine",
             "default": []
           },
           "allowlists": {
@@ -9365,6 +10842,7 @@
             },
             "type": "array",
             "title": "Allowlists",
+            "description": "List of allowlist subscriptions for the engine",
             "default": []
           },
           "version": {
@@ -9376,7 +10854,8 @@
                 "type": "null"
               }
             ],
-            "title": "Version"
+            "title": "Version",
+            "description": "Version of the engine"
           },
           "enrolled_at": {
             "anyOf": [
@@ -9388,15 +10867,18 @@
                 "type": "null"
               }
             ],
-            "title": "Enrolled At"
+            "title": "Enrolled At",
+            "description": "Time the engine was enrolled"
           },
           "os": {
-            "$ref": "#/components/schemas/OperatingSystem"
+            "$ref": "#/components/schemas/OperatingSystem",
+            "description": "Operating system of the engine"
           },
           "meta": {
             "additionalProperties": true,
             "type": "object",
             "title": "Meta",
+            "description": "Metadata for the engine, including feature flags, console options, and datasources",
             "default": {}
           },
           "last_pull": {
@@ -9417,6 +10899,18 @@
             "title": "Last Login",
             "description": "Last time the engine logged in CAPI"
           },
+          "last_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ip",
+            "description": "Last IP address used by the engine"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -9425,6 +10919,21 @@
             "title": "Tags",
             "description": "List of tags associated with the engine",
             "default": []
+          },
+          "scenarios": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarios",
+            "description": "List of scenarios installed on the engine"
           }
         },
         "type": "object",
@@ -9568,6 +11077,159 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HubItem": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "name of the item"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "version of the item"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "status of the item"
+          }
+        },
+        "type": "object",
+        "title": "HubItem"
+      },
+      "HubItems": {
+        "properties": {
+          "scenarios": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HubItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarios",
+            "description": "scenarios"
+          },
+          "parsers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HubItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parsers",
+            "description": "parsers"
+          },
+          "postoverflows": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HubItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postoverflows",
+            "description": "postoverflows"
+          },
+          "appsec-configs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HubItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appsec-Configs",
+            "description": "appsec configs"
+          },
+          "appsec-rules": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HubItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appsec-Rules",
+            "description": "appsec rules"
+          },
+          "collections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HubItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collections",
+            "description": "collections"
+          },
+          "contexts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HubItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contexts",
+            "description": "contexts"
+          }
+        },
+        "type": "object",
+        "title": "HubItems"
+      },
       "InfoResponse": {
         "properties": {
           "organization_id": {
@@ -9593,6 +11255,45 @@
           "api_key_name"
         ],
         "title": "InfoResponse"
+      },
+      "IntegrationAssociateTagsRequest": {
+        "properties": {
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags",
+            "description": "list of tags to associate with the engine"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tags"
+        ],
+        "title": "IntegrationAssociateTagsRequest"
+      },
+      "IntegrationAssociateTagsResponse": {
+        "properties": {
+          "modified_count": {
+            "type": "integer",
+            "title": "Modified Count",
+            "description": "Count of tags associated with the engine",
+            "default": 0
+          },
+          "errors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Errors",
+            "description": "Tags that could not be associated with the engine with associated error",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "title": "IntegrationAssociateTagsResponse"
       },
       "IntegrationCreateRequest": {
         "properties": {
@@ -10314,6 +12015,169 @@
         "type": "object",
         "title": "Links"
       },
+      "LogProcessorGetResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "ID of the log processor"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id",
+            "description": "ID of the owner organization"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Time the log processor was created"
+          },
+          "entity_type": {
+            "$ref": "#/components/schemas/EntityType",
+            "description": "Type of the entity",
+            "default": "log_processor"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the log processor"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Version of the log processor"
+          },
+          "last_push": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Push",
+            "description": "Last time the log processor pushed to CAPI"
+          },
+          "last_update": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Update",
+            "description": "Last time the log processor was updated in CAPI"
+          },
+          "last_heartbeat": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Heartbeat",
+            "description": "Last time the log processor sent a heartbeat to CAPI"
+          },
+          "feature_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Feature Flags",
+            "description": "Feature flags associated with the log processor",
+            "default": []
+          },
+          "hub_items": {
+            "$ref": "#/components/schemas/HubItems",
+            "description": "Hub items associated with the log processor"
+          },
+          "os": {
+            "$ref": "#/components/schemas/OperatingSystem"
+          },
+          "datasources": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Datasources",
+            "description": "Datasources associated with the log processor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "created_at",
+          "name"
+        ],
+        "title": "LogProcessorGetResponse"
+      },
+      "LogProcessorsGetResponsePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LogProcessorGetResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "size",
+          "links"
+        ],
+        "title": "LogProcessorsGetResponsePage"
+      },
       "MetricUnits": {
         "type": "string",
         "enum": [
@@ -10354,6 +12218,24 @@
           "version"
         ],
         "title": "OperatingSystem"
+      },
+      "Operation": {
+        "type": "string",
+        "enum": [
+          "blocklists_create",
+          "allowlists_create",
+          "blocklists_subscriptions_free",
+          "blocklists_subscriptions_premium",
+          "blocklists_subscriptions_platinum",
+          "keys_create",
+          "integrations_create",
+          "cves_subscriptions",
+          "fingerprints_subscriptions",
+          "vendors_subscriptions",
+          "aia_ips_observed",
+          "cti_read_ip"
+        ],
+        "title": "Operation"
       },
       "OriginMetrics": {
         "properties": {
@@ -10641,6 +12523,56 @@
         ],
         "title": "PublicBlocklistResponsePage"
       },
+      "QuotaReadResponse": {
+        "properties": {
+          "operation": {
+            "$ref": "#/components/schemas/Operation"
+          },
+          "usage": {
+            "type": "integer",
+            "title": "Usage",
+            "description": "Current usage"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Quota limit (max allowed usage), -1 if unlimited"
+          },
+          "unlimited": {
+            "type": "boolean",
+            "title": "Unlimited",
+            "description": "Whether the quota is unlimited",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation",
+          "usage",
+          "limit"
+        ],
+        "title": "QuotaReadResponse"
+      },
+      "QuotasReadResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuotaReadResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "cti": {
+            "$ref": "#/components/schemas/CtiQuotaRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "cti"
+        ],
+        "title": "QuotasReadResponse"
+      },
       "RawMetrics": {
         "properties": {
           "dropped": {
@@ -10664,6 +12596,148 @@
         },
         "type": "object",
         "title": "RawMetrics"
+      },
+      "RemediationComponentGetResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "ID of the remediation component"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id",
+            "description": "ID of the owner organization"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Time the remediation component was created"
+          },
+          "entity_type": {
+            "$ref": "#/components/schemas/EntityType",
+            "description": "Type of the entity",
+            "default": "remediation_component"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the remediation component"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Version of the remediation component"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type",
+            "description": "Type of the remediation component"
+          },
+          "last_pull": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Pull",
+            "description": "Last time the remediation component pulled from CAPI"
+          },
+          "os": {
+            "$ref": "#/components/schemas/OperatingSystem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "created_at",
+          "name"
+        ],
+        "title": "RemediationComponentGetResponse"
+      },
+      "RemediationComponentsGetResponsePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RemediationComponentGetResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "size",
+          "links"
+        ],
+        "title": "RemediationComponentsGetResponsePage"
       },
       "RemediationMetrics": {
         "properties": {
@@ -10851,6 +12925,201 @@
           "remediation_component_integration"
         ],
         "title": "SubscriberEntityType"
+      },
+      "TagCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the tag"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description of the tag"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "TagCreateRequest"
+      },
+      "TagLinkEntityRequest": {
+        "properties": {
+          "entities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entities",
+            "description": "list of entities for the tag to be linked to"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TagLinkEntityRequest"
+      },
+      "TagLinkEntityResponse": {
+        "properties": {
+          "modified_count": {
+            "type": "integer",
+            "title": "Modified Count",
+            "description": "Count of entities linked to the tag",
+            "default": 0
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors",
+            "description": "Entities that could not be linked to the tag with associated error",
+            "default": {}
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TagLinkEntityResponse"
+      },
+      "TagPatchRequest": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description of the tag"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "title": "TagPatchRequest"
+      },
+      "TagResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "ID of the tag"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the tag"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Description of the tag"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Creation date of the tag"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id",
+            "description": "Organization ID of the tag"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "organization_id"
+        ],
+        "title": "TagResponse"
+      },
+      "TagResponsePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TagResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "size",
+          "links"
+        ],
+        "title": "TagResponsePage"
       },
       "ValidationError": {
         "properties": {
