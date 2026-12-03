@@ -11,7 +11,7 @@ from ..http_client import HttpClient
 
 class Integrations(Service):
     def __init__(self, auth: Auth, base_url: str = "https://admin.api.crowdsec.net/v1") -> None:
-        super().__init__(base_url=base_url, auth=auth, user_agent="crowdsec_service_api/1.135.0")
+        super().__init__(base_url=base_url, auth=auth, user_agent="crowdsec_service_api/1.156.0")
     
     def get_integrations(
         self,
@@ -174,6 +174,53 @@ class Integrations(Service):
         )
         
         response = self.http_client.get(
+            url=endpoint_url, path_params=path_params, params=params, headers=headers
+        )
+        
+        return None
+    
+    def associate_tags_with_integration(
+        self,
+        request: IntegrationAssociateTagsRequest,
+        integration_id: str,
+    )-> IntegrationAssociateTagsResponse:
+        endpoint_url = "/integrations/{integration_id}/tags"
+        loc = locals()
+        headers = {}
+        params = {}
+        path_params = json.loads(
+            IntegrationsAssociateTagsWithIntegrationPathParameters(**loc).model_dump_json(
+                exclude_none=True
+            )
+        )
+        
+        payload = json.loads(
+            request.model_dump_json(
+                exclude_none=True
+            )
+        ) if "request" in loc else None
+        response = self.http_client.post(
+            url=endpoint_url, path_params=path_params, params=params, headers=headers, json=payload
+        )
+        
+        return IntegrationAssociateTagsResponse(**response.json())
+    
+    def disassociate_tags_with_integration(
+        self,
+        integration_id: str,
+        tag_name: str,
+    ):
+        endpoint_url = "/integrations/{integration_id}/tags/{tag_name}"
+        loc = locals()
+        headers = {}
+        params = {}
+        path_params = json.loads(
+            IntegrationsDisassociateTagsWithIntegrationPathParameters(**loc).model_dump_json(
+                exclude_none=True
+            )
+        )
+        
+        response = self.http_client.delete(
             url=endpoint_url, path_params=path_params, params=params, headers=headers
         )
         
