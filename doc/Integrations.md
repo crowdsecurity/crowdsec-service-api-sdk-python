@@ -11,6 +11,8 @@
 | [get_integration_content](#get_integration_content) | Get the ips associated to the integration in plain text format. The content can be paginated to accomodate limits in firewalls. |
 | [head_integration_content](#head_integration_content) | Check if the integration has content |
 | [get_integration_content_stream](#get_integration_content_stream) | Get the ips associated to the integration in a format compatible with a remediation component. As for the remediation components, you can fetch the full content with startup=true or only the changes since the last pull |
+| [associate_tags_with_integration](#associate_tags_with_integration) | Associate tags with an integration |
+| [disassociate_tags_with_integration](#disassociate_tags_with_integration) | Disassociate a tag from an integration |
 
 ## **get_integrations**
 ### Get integrations owned by your organization 
@@ -20,7 +22,7 @@
 ### Parameters:
 | Parameter | Type | Description | Required | Default |
 | --------- | ---- | ----------- | -------- | ------- |
-| tag | Optional[list[str]] | List of tags associated with the integrations (any of) | False | None |
+| tag | Optional[list[str]] | list of tags associated with the integrations (any of) | False | None |
 | page | int | Page number | False | 1 |
 | size | int | Page size | False | 50 |
 ### Returns:
@@ -319,6 +321,82 @@ try:
     response = client.get_integration_content_stream(
         integration_id='integration_id',
         startup=True,
+    )
+    print(response)
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+
+## **associate_tags_with_integration**
+### Associate tags with an integration 
+- Endpoint: `/integrations/{integration_id}/tags`
+- Method: `POST`
+
+### Parameters:
+| Parameter | Type | Description | Required | Default |
+| --------- | ---- | ----------- | -------- | ------- |
+| request | [IntegrationAssociateTagsRequest](./Models.md#integrationassociatetagsrequest) | Request body | Yes | - |
+| integration_id | str |  | True |  |
+### Returns:
+[IntegrationAssociateTagsResponse](./Models.md#integrationassociatetagsresponse)
+### Errors:
+| Code | Description |
+| ---- | ----------- |
+| 422 | Validation Error |
+### Usage
+
+```python
+from crowdsec_service_api import (
+    Integrations,
+    ApiKeyAuth,
+    IntegrationAssociateTagsRequest,
+)
+from httpx import HTTPStatusError
+auth = ApiKeyAuth(api_key='your_api_key')
+client = Integrations(auth=auth)
+request = IntegrationAssociateTagsRequest(
+        tags=None,
+)
+try:
+    response = client.associate_tags_with_integration(
+        request=request,
+        integration_id='integration_id',
+    )
+    print(response)
+except HTTPStatusError as e:
+    print(f"An error occurred: {e.response.status_code} - {e.response.text}")
+```
+
+
+## **disassociate_tags_with_integration**
+### Disassociate a tag from an integration 
+- Endpoint: `/integrations/{integration_id}/tags/{tag_name}`
+- Method: `DELETE`
+
+### Parameters:
+| Parameter | Type | Description | Required | Default |
+| --------- | ---- | ----------- | -------- | ------- |
+| integration_id | str |  | True |  |
+| tag_name | str |  | True |  |
+### Errors:
+| Code | Description |
+| ---- | ----------- |
+| 422 | Validation Error |
+### Usage
+
+```python
+from crowdsec_service_api import (
+    Integrations,
+    ApiKeyAuth,
+)
+from httpx import HTTPStatusError
+auth = ApiKeyAuth(api_key='your_api_key')
+client = Integrations(auth=auth)
+try:
+    response = client.disassociate_tags_with_integration(
+        integration_id='integration_id',
+        tag_name='tag_name',
     )
     print(response)
 except HTTPStatusError as e:
